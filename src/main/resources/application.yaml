@@ -1,3 +1,38 @@
 spring:
   application:
     name: ticket-rush-engine
+  config:
+    import: "optional:file:.env[.properties]"
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ticket_rush}
+    username: ${DB_USERNAME:ticket_rush}
+    password: ${DB_PASSWORD:local_dev_only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+app:
+  rate-limit:
+    capacity: 10
+    refill-tokens-per-second: 1
+    key-prefix: "rate-limit:"
+    redis-command-timeout: 1s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: never
