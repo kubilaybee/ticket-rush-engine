@@ -3,6 +3,9 @@ spring:
     name: ticket-rush-engine
   config:
     import: "optional:file:.env[.properties]"
+  mvc:
+    problemdetails:
+      enabled: true
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ticket_rush}
     username: ${DB_USERNAME:ticket_rush}
