@@ -22,6 +22,14 @@ spring:
         enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ticket-rush-engine
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
 
 app:
   rate-limit:
@@ -34,6 +42,12 @@ app:
     hold-duration: 10m
   idempotency:
     lock-ttl: 30s
+  outbox:
+    enabled: true
+    topic: ticket-issued
+    batch-size: 50
+    poll-delay: 500ms
+    publish-timeout: 3s
 
 management:
   endpoints:
