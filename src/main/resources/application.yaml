@@ -18,6 +18,8 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      repositories:
+        enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 
@@ -27,6 +29,11 @@ app:
     refill-tokens-per-second: 1
     key-prefix: "rate-limit:"
     redis-command-timeout: 1s
+  reservation:
+    default-strategy: CONDITIONAL_UPDATE
+    hold-duration: 10m
+  idempotency:
+    lock-ttl: 30s
 
 management:
   endpoints:
