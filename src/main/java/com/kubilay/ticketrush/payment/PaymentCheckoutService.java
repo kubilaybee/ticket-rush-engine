@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import com.kubilay.ticketrush.common.error.ApiException;
 import com.kubilay.ticketrush.common.error.ResourceGoneException;
+import com.kubilay.ticketrush.outbox.OutboxEventStore;
+import com.kubilay.ticketrush.outbox.TicketIssuedEvent;
 import com.kubilay.ticketrush.reservation.Reservation;
 import com.kubilay.ticketrush.reservation.ReservationRepository;
 import com.kubilay.ticketrush.reservation.ReservationStatus;
@@ -27,16 +29,20 @@ public class PaymentCheckoutService {
 
 	private final PaymentGateway paymentGateway;
 
+	private final OutboxEventStore outboxEvents;
+
 	public PaymentCheckoutService(SeatRepository seats, ReservationRepository reservations,
-			PaymentGateway paymentGateway) {
+			PaymentGateway paymentGateway, OutboxEventStore outboxEvents) {
 		this.seats = seats;
 		this.reservations = reservations;
 		this.paymentGateway = paymentGateway;
+		this.outboxEvents = outboxEvents;
 	}
 
 	/**
-	 * The charge is the last step inside the transaction on purpose. The seat update locks the row, so
-	 * nobody else can take over or pay for the seat meanwhile, and a failed charge rolls the sale back.
+	 * The charge happens inside the transaction on purpose. The seat update locks the row, so nobody
+	 * else can take over or pay for the seat meanwhile, and a failed charge rolls the sale back. Only
+	 * the outbox event follows the charge, because it contains the payment reference.
 	 * The price is one database connection held for the duration of the gateway call.
 	 */
 	@Transactional
@@ -50,6 +56,8 @@ public class PaymentCheckoutService {
 
 		PaymentReceipt receipt = paymentGateway.charge(userId, seatId, request.amount(), request.currency(),
 				idempotencyKey);
+		outboxEvents.add(new TicketIssuedEvent(UUID.randomUUID(), reservation.getId(), seatId, userId,
+				receipt.paymentReference(), request.amount(), request.currency(), now));
 
 		return new PaymentCheckoutResponse(reservation.getId(), seatId, userId, SeatStatus.SOLD.name(),
 				receipt.paymentReference(), request.amount(), request.currency(), now);
