@@ -60,8 +60,8 @@ public class IdempotencyAspect {
 		HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
 			.getRequest();
 		String key = requireKey(request);
-		String requestHash = RequestFingerprint.of(request.getHeader(USER_ID_HEADER),
-				requestBody(method, joinPoint.getArgs()));
+		String requestHash = RequestFingerprint.of(request.getMethod(), request.getRequestURI(),
+				request.getHeader(USER_ID_HEADER), requestBody(method, joinPoint.getArgs()));
 
 		var existing = records.find(key);
 		if (existing.isPresent()) {

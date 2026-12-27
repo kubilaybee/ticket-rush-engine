@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.TreeMap;
 
 import tools.jackson.databind.MapperFeature;
@@ -13,8 +14,8 @@ import tools.jackson.databind.cfg.JsonNodeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * SHA-256 of the user and the request body in canonical JSON: keys are sorted and equal amounts such
- * as 100 and 100.00 match.
+ * SHA-256 of the endpoint, the user and the request body in canonical JSON: keys are sorted, equal
+ * amounts such as 100 and 100.00 match, and the case of the user id is ignored.
  */
 final class RequestFingerprint {
 
@@ -31,9 +32,11 @@ final class RequestFingerprint {
 	private RequestFingerprint() {
 	}
 
-	static String of(String userId, Object body) {
+	static String of(String httpMethod, String uri, String userId, Object body) {
 		TreeMap<String, Object> request = new TreeMap<>();
-		request.put("userId", userId);
+		request.put("method", httpMethod);
+		request.put("uri", uri);
+		request.put("userId", userId != null ? userId.strip().toLowerCase(Locale.ROOT) : null);
 		request.put("body", CANONICAL_MAPPER.valueToTree(body));
 		return sha256(CANONICAL_MAPPER.writeValueAsString(request));
 	}
