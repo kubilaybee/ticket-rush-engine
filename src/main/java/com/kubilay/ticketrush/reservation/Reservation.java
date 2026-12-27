@@ -52,6 +52,10 @@ public class Reservation {
 		return reservation;
 	}
 
+	public void confirm() {
+		this.status = ReservationStatus.CONFIRMED;
+	}
+
 	public UUID getId() {
 		return id;
 	}

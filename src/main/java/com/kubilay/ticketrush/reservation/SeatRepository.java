@@ -26,4 +26,12 @@ public interface SeatRepository extends JpaRepository<Seat, UUID> {
 			""")
 	int holdIfAvailable(UUID seatId, UUID userId, Instant heldUntil, Instant now);
 
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(nativeQuery = true, value = """
+			UPDATE seats
+			SET status = 'SOLD', held_until = NULL, version = version + 1
+			WHERE id = :seatId AND held_by = :userId AND status = 'HELD' AND held_until > :now
+			""")
+	int sellIfHeldBy(UUID seatId, UUID userId, Instant now);
+
 }

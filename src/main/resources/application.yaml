@@ -32,6 +32,8 @@ app:
   reservation:
     default-strategy: CONDITIONAL_UPDATE
     hold-duration: 10m
+  idempotency:
+    lock-ttl: 30s
 
 management:
   endpoints:

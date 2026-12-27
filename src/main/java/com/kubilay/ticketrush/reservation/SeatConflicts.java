@@ -2,12 +2,12 @@ package com.kubilay.ticketrush.reservation;
 
 import com.kubilay.ticketrush.common.error.ResourceConflictException;
 
-final class SeatConflicts {
+public final class SeatConflicts {
 
 	private SeatConflicts() {
 	}
 
-	static ResourceConflictException seatUnavailable() {
+	public static ResourceConflictException seatUnavailable() {
 		return seatUnavailable(null);
 	}
 
