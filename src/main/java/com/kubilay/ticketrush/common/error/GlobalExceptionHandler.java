@@ -37,6 +37,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return respond(ex, ex.getStatus(), ex.getErrorCode(), ex.getMessage(), request);
 	}
 
+	@ExceptionHandler(RateLimitExceededException.class)
+	ResponseEntity<Object> handleRateLimitExceeded(RateLimitExceededException ex, WebRequest request) {
+		HttpHeaders headers = new HttpHeaders();
+		headers.set(HttpHeaders.RETRY_AFTER, Long.toString(ex.getRetryAfterSeconds()));
+		return respond(ex, ex.getStatus(), ex.getErrorCode(), ex.getMessage(), headers, request);
+	}
+
 	@ExceptionHandler(IllegalArgumentException.class)
 	ResponseEntity<Object> handleIllegalArgument(IllegalArgumentException ex, WebRequest request) {
 		logger.warn("Request rejected with 400 because of an illegal argument", ex);
@@ -107,9 +114,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private ResponseEntity<Object> respond(Exception ex, HttpStatus status, String errorCode, String detail,
 			WebRequest request) {
+		return respond(ex, status, errorCode, detail, new HttpHeaders(), request);
+	}
+
+	private ResponseEntity<Object> respond(Exception ex, HttpStatus status, String errorCode, String detail,
+			HttpHeaders headers, WebRequest request) {
 		ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail);
 		problem.setProperty(ERROR_CODE, errorCode);
-		return handleExceptionInternal(ex, problem, new HttpHeaders(), status, request);
+		return handleExceptionInternal(ex, problem, headers, status, request);
 	}
 
 	private static ProblemDetail validationProblem(HttpStatusCode status, Map<String, List<String>> errors) {

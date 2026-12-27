@@ -21,6 +21,13 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 
+app:
+  rate-limit:
+    capacity: 10
+    refill-tokens-per-second: 1
+    key-prefix: "rate-limit:"
+    redis-command-timeout: 1s
+
 management:
   endpoints:
     web:
