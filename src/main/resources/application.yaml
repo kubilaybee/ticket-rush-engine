@@ -27,6 +27,9 @@ app:
     refill-tokens-per-second: 1
     key-prefix: "rate-limit:"
     redis-command-timeout: 1s
+  reservation:
+    default-strategy: CONDITIONAL_UPDATE
+    hold-duration: 10m
 
 management:
   endpoints:
