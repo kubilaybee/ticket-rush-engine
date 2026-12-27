@@ -17,7 +17,7 @@ public interface SeatRepository extends JpaRepository<Seat, UUID> {
 	@Query("SELECT s FROM Seat s WHERE s.id = :seatId")
 	Optional<Seat> findByIdForUpdate(UUID seatId);
 
-	@Modifying
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query(nativeQuery = true, value = """
 			UPDATE seats
 			SET status = 'HELD', held_by = :userId, held_until = :heldUntil, version = version + 1

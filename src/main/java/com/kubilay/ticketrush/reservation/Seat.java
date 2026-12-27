@@ -42,7 +42,8 @@ public class Seat {
 	}
 
 	boolean isHoldableAt(Instant now) {
-		return status == SeatStatus.AVAILABLE || (status == SeatStatus.HELD && heldUntil.isBefore(now));
+		return status == SeatStatus.AVAILABLE
+				|| (status == SeatStatus.HELD && heldUntil != null && heldUntil.isBefore(now));
 	}
 
 	void hold(UUID userId, Instant until) {

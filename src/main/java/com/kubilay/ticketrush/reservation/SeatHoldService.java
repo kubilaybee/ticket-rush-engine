@@ -27,7 +27,8 @@ public class SeatHoldService {
 	}
 
 	public Reservation holdSeat(UUID seatId, UUID userId, LockStrategyType strategy) {
-		if (!guard.tryAcquire(seatId, userId, properties.holdDuration())) {
+		String guardToken = UUID.randomUUID().toString();
+		if (!guard.tryAcquire(seatId, guardToken, properties.holdDuration())) {
 			throw SeatConflicts.seatUnavailable();
 		}
 		boolean held = false;
@@ -39,7 +40,7 @@ public class SeatHoldService {
 		finally {
 			// Also after a failed acquire: a SET that timed out may still have reached Redis.
 			if (!held) {
-				guard.release(seatId, userId);
+				guard.release(seatId, guardToken);
 			}
 		}
 	}

@@ -35,12 +35,13 @@ public class SeatHoldGuard {
 	}
 
 	/**
+	 * @param token unique per request, so that a request can only ever release its own guard
 	 * @return {@code false} only if another request already guards the seat; {@code true} if the
 	 * guard was acquired or Redis is unavailable
 	 */
-	boolean tryAcquire(UUID seatId, UUID userId, Duration ttl) {
+	boolean tryAcquire(UUID seatId, String token, Duration ttl) {
 		try {
-			return !Boolean.FALSE.equals(redis.opsForValue().setIfAbsent(key(seatId), userId.toString(), ttl));
+			return !Boolean.FALSE.equals(redis.opsForValue().setIfAbsent(key(seatId), token, ttl));
 		}
 		catch (DataAccessException ex) {
 			log.warn("Seat hold guard cannot reach Redis, relying on PostgreSQL only: {}", ex.getMessage());
@@ -48,9 +49,9 @@ public class SeatHoldGuard {
 		}
 	}
 
-	void release(UUID seatId, UUID userId) {
+	void release(UUID seatId, String token) {
 		try {
-			redis.execute(compareAndDelete, List.of(key(seatId)), userId.toString());
+			redis.execute(compareAndDelete, List.of(key(seatId)), token);
 		}
 		catch (DataAccessException ex) {
 			log.warn("Could not release the guard of seat {}, it stays until its TTL ends: {}", seatId,
